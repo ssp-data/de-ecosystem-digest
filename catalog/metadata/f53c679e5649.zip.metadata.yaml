@@ -1,4 +1,4 @@
-md5sum: 6d8bfec77b324a54ed14ac7a0d5b2f59
+md5sum: e28449374d7f86fe3a99c900723c095f
 backends:
   - xorq_datafusion
 expr_metadata:
@@ -10,7 +10,7 @@ expr_metadata:
     total_reposts: int64
     buzz_score: int64
   cache_keys:
-    key: xorq_cache-snapshot-19e2f41a6598811cd990b87915689af3
+    key: xorq_cache-snapshot-f53c679e564925fba82f3d4b0277a4af
     relative_path: parquet
   sql_queries:
     - - main
@@ -18,13 +18,13 @@ expr_metadata:
       - |-
         SELECT
           *
-        FROM "ibis_pandas_memtable_d12d624a0408afc0895e5746e8a1b0c4"
+        FROM "ibis_pandas_memtable_0a7abf9d49fad37a4a882f4b2d3294d3"
   lineage:
     version: 2
     root: "@in_memory_table_1"
     nodes:
       - id: "@in_memory_table_1"
-        snapshot_hash: 19e2f41a6598811cd990b87915689af3
+        snapshot_hash: f53c679e564925fba82f3d4b0277a4af
         type: InMemoryTable
         label: InMemoryTable
         is_boundary: true

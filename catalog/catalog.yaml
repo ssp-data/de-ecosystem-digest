@@ -1,11 +1,11 @@
 entries:
-  - f961f1aaaca8
+  - f1d6bb7a56da
   - b3750b00ad4e
   - d0ea745e1212
-  - 19e2f41a6598
-  - 1f741eb3f5db
-  - fa0bf39f4eb5
-  - 25c9cb0a99df
+  - f53c679e5649
+  - 42b66f122341
+  - "450687e63630"
+  - 8c603b79825d
 aliases:
   - dbt-star-velocity
   - dbt-download-trend
