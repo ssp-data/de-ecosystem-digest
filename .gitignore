@@ -18,8 +18,10 @@ archive/
 # xorq builds: added two originally: now not updated
 builds
 
-# xorq catalog:  committed as a static demo snapshot so it's browsable in the repo.
-catalog
+# xorq catalog: the YAML (catalog.yaml + metadata/*.yaml) is committed as a browsable
+# snapshot; the .zip build artifacts and the live store's inner .git are not.
+catalog/**/*.zip
+catalog/.git
 
 .env-example
 .env*

@@ -1,4 +1,4 @@
-md5sum: e851aadd9617a9ccbb65e8f5bdfec2f7
+md5sum: 4baeaf3dd873f4f303fcd6e319ec61cf
 backends:
   - xorq_datafusion
 expr_metadata:
@@ -7,7 +7,7 @@ expr_metadata:
     week: timestamp
     mentions: int64
   cache_keys:
-    key: xorq_cache-snapshot-17e7fb9aed84ee6df2b00ffb2a9470bb
+    key: xorq_cache-snapshot-6a39594f5c3d75f64b4776163b3eb7ca
     relative_path: parquet
   sql_queries:
     - - main
@@ -45,7 +45,7 @@ expr_metadata:
                 DATE_TRUNC('WEEK', "t0"."published_date") AS "week"
               FROM "articles" AS "t0"
               WHERE
-                "t0"."published_date" > ARROW_CAST('2026-07-13 18:31:56.653728', 'Timestamp(Microsecond, None)')
+                "t0"."published_date" > ARROW_CAST('2026-11-02 13:06:02.871041', 'Timestamp(Microsecond, None)')
                 AND POSITION('dbt' IN LOWER("t0"."title")) > 0
             ) AS "t1"
           ) AS t1
@@ -59,7 +59,7 @@ expr_metadata:
     root: "@sort_1"
     nodes:
       - id: "@sort_1"
-        snapshot_hash: 72453d4e8a8bfe5e836adebf769b156f
+        snapshot_hash: a6ccc169dac70acb33870a65062b5acc
         type: Sort
         label: Sort
         is_boundary: false
@@ -67,7 +67,7 @@ expr_metadata:
           week: timestamp
           mentions: int64
       - id: "@aggregate_2"
-        snapshot_hash: 894a134c79d6c9647329660e9a87baa2
+        snapshot_hash: c6763c4bc6f51dac62923e61827d8cbb
         type: Aggregate
         label: Aggregate
         is_boundary: false
@@ -75,12 +75,12 @@ expr_metadata:
           week: timestamp
           mentions: int64
       - id: "@sort_key_3"
-        snapshot_hash: cf1e48f10e89c1ff3d9002f5ff191b0f
+        snapshot_hash: 100cac0bb2a3b4590798849254f8c98f
         type: SortKey
         label: SortKey
         is_boundary: false
       - id: "@project_4"
-        snapshot_hash: 11086cd5a4db503bcbb9702285bf79d1
+        snapshot_hash: 0810ab878999728c1d8007d504337a8d
         type: Project
         label: Project
         is_boundary: false
@@ -96,22 +96,22 @@ expr_metadata:
           _dlt_id: string
           week: timestamp
       - id: "@field_5"
-        snapshot_hash: d675759898ea7a75521c563c901fea1d
+        snapshot_hash: 02966fb2dcf14b12b60814e9a8d27e8c
         type: Field
         label: "Field:week"
         is_boundary: false
       - id: "@count_6"
-        snapshot_hash: 398b870ccf9d6014b3520ac32aeaa31f
+        snapshot_hash: e28bb92ec0412830afd08a48b8347067
         type: Count
         label: Count
         is_boundary: false
       - id: "@field_7"
-        snapshot_hash: 83406583f82cfcc4d116643d48b70204
+        snapshot_hash: 473dd5ecfa5744089e8524554f685ac4
         type: Field
         label: "Field:week"
         is_boundary: false
       - id: "@filter_8"
-        snapshot_hash: f7fae768885773ca6366e9ca94320bae
+        snapshot_hash: 2cf04bdb6d86664c6cd6036df2e11853
         type: Filter
         label: Filter
         is_boundary: false
@@ -126,57 +126,57 @@ expr_metadata:
           _dlt_load_id: string
           _dlt_id: string
       - id: "@field_9"
-        snapshot_hash: 7fefcf04b9ba7fd8a8c1a49429d8075c
+        snapshot_hash: 691339033dc70279fd1ec229fd91c10b
         type: Field
         label: "Field:id"
         is_boundary: false
       - id: "@field_10"
-        snapshot_hash: eb852de5f3e6b0ed24a2359f5340e70f
+        snapshot_hash: ed409aec7d4295a8b1271435d47c821a
         type: Field
         label: "Field:published_date"
         is_boundary: false
       - id: "@field_11"
-        snapshot_hash: eec13685f6701c8d1b8cf31e8a8019de
+        snapshot_hash: 765d273cb849fad43e921001422e0b03
         type: Field
         label: "Field:source_name"
         is_boundary: false
       - id: "@field_12"
-        snapshot_hash: 563b03eb5e84e081781158226e611dde
+        snapshot_hash: b8b2758ec6ff78b666675812bbc11672
         type: Field
         label: "Field:author"
         is_boundary: false
       - id: "@field_13"
-        snapshot_hash: 37008961ef255fd842962ca939bf8320
+        snapshot_hash: c53d94e948473750c3ab356dafaba7d5
         type: Field
         label: "Field:title"
         is_boundary: false
       - id: "@field_14"
-        snapshot_hash: 75e0817a6ea6d0919200671accffcfc8
+        snapshot_hash: 5133dcba335295fee9ceaa50a9762b87
         type: Field
         label: "Field:url"
         is_boundary: false
       - id: "@field_15"
-        snapshot_hash: 1fc9b9715aa22bb12dbaf9f0f7b5697f
+        snapshot_hash: 67fb5654078a83759d8709b00c3b279f
         type: Field
         label: "Field:word_count"
         is_boundary: false
       - id: "@field_16"
-        snapshot_hash: 932294e1c1ca2dcd4a7bb3d778eda7aa
+        snapshot_hash: eaa1345bc268317aab83ec14d5df2bf1
         type: Field
         label: "Field:_dlt_load_id"
         is_boundary: false
       - id: "@field_17"
-        snapshot_hash: 4815d46f3dc632eaa475a853579a5126
+        snapshot_hash: 4102a08b928dad3315d9184ee77e1254
         type: Field
         label: "Field:_dlt_id"
         is_boundary: false
       - id: "@timestamp_truncate_18"
-        snapshot_hash: d33824fee993997f0c4510359f952d8f
+        snapshot_hash: dbf8605d51afe08b4fec3b84d87937eb
         type: TimestampTruncate
         label: TimestampTruncate
         is_boundary: false
       - id: "@field_19"
-        snapshot_hash: 8ce6779b11b57bd0199e3cbb5a14b688
+        snapshot_hash: 48f3bb15986f06e8e2e3a004bffaf0f5
         type: Field
         label: "Field:id"
         is_boundary: false
@@ -199,7 +199,7 @@ expr_metadata:
           _dlt_load_id: string
           _dlt_id: string
       - id: "@greater_21"
-        snapshot_hash: b9490c3a100fac94dad30768306011be
+        snapshot_hash: 486a3af9528edb56a788a81640f073dd
         type: Greater
         label: Greater
         is_boundary: false
@@ -214,9 +214,9 @@ expr_metadata:
         label: "Field:published_date"
         is_boundary: false
       - id: "@literal_24"
-        snapshot_hash: fdcc3e73c7201e9947a5b6eecb7aa6f9
+        snapshot_hash: b3767f77473f2825a5ddcd07af323956
         type: Literal
-        label: "Literal: 2026-07-13 18:31:56.653728"
+        label: "Literal: 2026-11-02 13:06:02.871041"
         is_boundary: false
       - id: "@lowercase_25"
         snapshot_hash: 40a53de2c432aa93e1085bde65a48170

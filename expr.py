@@ -15,9 +15,9 @@ from de_ecosystem.catalog.composite import (
     rising_tools,
     cloud_provider_momentum,
 )
-from de_ecosystem.config import DE_TOOLS, DE_REPOS, TOOL_REPOS
+from de_ecosystem.stack import stack
 
-DEMO_TOOL_REPO_PAIRS = list(TOOL_REPOS.items())[:5]
+DEMO_TOOL_REPO_PAIRS = list(stack.tool_repos.items())[:5]
 
 con = settings.backend()
 settings.load_tables_to_backend(con)

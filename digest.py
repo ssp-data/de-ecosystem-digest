@@ -12,7 +12,6 @@ import pandas as pd
 
 from de_ecosystem.settings import settings
 from de_ecosystem.stack import stack
-from de_ecosystem.config import DE_TOOLS, TOOL_KEYWORDS
 from de_ecosystem.catalog.pypi import raw_download_volume, download_momentum
 from de_ecosystem.catalog.social import social_buzz_score
 
@@ -29,7 +28,7 @@ def build_naive(con: object) -> pd.DataFrame:
 
 def _buzz(con: object, tool: str) -> int:
     """All-time Bluesky buzz score for a tool's keyword (0 on any failure)."""
-    keyword = TOOL_KEYWORDS.get(tool, tool)
+    keyword = stack.keyword(tool)
     try:
         return int(social_buzz_score(con, keyword, days=3650).execute()["buzz_score"].iloc[0])
     except Exception:

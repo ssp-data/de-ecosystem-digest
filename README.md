@@ -105,11 +105,11 @@ cd catalog && git log --oneline       # one commit per entry = version history
 ```
 
 The `catalog/` directory committed in this repo is a **static snapshot** so you can browse the
-entries (`catalog.yaml` + `metadata/*.yaml`) without running anything. It has no inner `.git`;
-`make catalog` rebuilds the live, git-backed store in place (then `cd catalog && git log` shows
-the per-entry version history). Because that live rebuild gives `catalog/` its own `.git`, the
-committed snapshot is effectively frozen — to refresh it, rebuild then strip the inner `.git` so
-it commits as plain files again: `make catalog && rm -rf catalog/.git && git add -f catalog`.
+entries (`catalog.yaml` + `metadata/*.yaml`) without running anything. The `.zip` build
+artifacts and the inner `.git` are gitignored, so run `make catalog` to get an executable store
+(`make catalog-run`, `cd catalog && git log` for the per-entry version history). Each rebuild
+produces new entry hashes, so commit the refreshed YAML only when you want a new snapshot:
+`make catalog && git add -A catalog`.
 
 Curated aliases: `dbt-star-velocity`, `dbt-download-trend`, `dbt-momentum`, `duckdb-buzz`,
 `dbt-mentions`, `dbt-health`, `rising-tools` (see `CATALOG_ENTRIES` in `expr.py`). Each binds
@@ -146,7 +146,6 @@ engines.py           # multi-engine runner
 grammar.py           # noun/verb/template/modifier/run-sentence demos
 src/de_ecosystem/
   settings.py        # engine switch + DuckDB→backend bridge
-  config.py          # feeds, repos, tools
   ingest/            # dlt: rss, bluesky, pypi, github (outside the grammar)
   catalog/           # xorq expressions: articles, pypi, github, social, composite
   ml/                # splits, features, models

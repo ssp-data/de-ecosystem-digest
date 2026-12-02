@@ -95,7 +95,7 @@ momentum:                       # the digest metric
   # PyPI packages grouped by category; categories become filters + dashboards in Rill.
   # Each package = one pypistats call (~1-3s). Where the tool isn't Python, the
   # package is its SDK/client (kestra, temporalio, ...).
-  #   keyword: case-insensitive substring matched in Bluesky posts + article titles
+  #   keyword: case-insensitive whole word(s) matched in Bluesky posts + article titles
   #            for buzz (default: the package name). Avoid everyday words.
   #   repo:    GitHub repo for the health score + ML features (optional).
   tools:
@@ -148,7 +148,7 @@ momentum:                       # the digest metric
       fastmcp:
 
 # Tools with no (meaningful) PyPI package: tracked only by keyword mentions in
-# Bluesky posts + article titles. name: keyword — pick keywords that aren't
+# Bluesky posts + article titles (whole words). name: keyword — pick keywords that aren't
 # everyday words ("evidence.dev", not "evidence").
 buzz_only:
   bi: {rill: rill, evidence: evidence.dev, lightdash: lightdash,

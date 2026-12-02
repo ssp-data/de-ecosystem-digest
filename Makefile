@@ -1,8 +1,8 @@
-.DEFAULT_GOAL := help
+.DEFAULT_GOAL := full-pipeline
 # Targets are commands, not files — needed since ./catalog is also a directory.
 .PHONY: help install ingest summary preview catalog catalog-list catalog-run \
         digest manifest engines ml test full-pipeline clean noun verb template \
-        modifier lineage run-sentence
+        modifier lineage run-sentence dashboard dashboard-export
 
 DB_PATH ?= de_ecosystem.duckdb
 CATALOG ?= ./catalog
@@ -53,12 +53,17 @@ ml: ## Train + predict tool adoption (fit=modifier, predict=verb)
 test: ## Run the test suite (no network needed)
 	uv run pytest tests/ -v
 
-full-pipeline: ingest summary preview catalog digest manifest engines ml ## Run everything in order
+dashboard-export: ## Export DuckDB tables to Parquet for the Rill dashboard (./rill/data)
+	uv run python scripts/rill_export.py
 
-clean: ## Archive the DB and reset dlt state to re-ingest from scratch
+dashboard: dashboard-export ## Open the Rill overview dashboard (PyPI downloads + digest buzz over time)
+	rill start rill --reset
+
+full-pipeline: ingest summary preview catalog digest manifest engines ml dashboard ## Default (`make`): run everything, then open the Rill dashboard
+
+clean: ## Back up the DB + reset dlt state to re-fetch; KEEPS all data (pypistats only serves 180d, so history can't be re-fetched)
 	mkdir -p archive
 	@if [ -f $(DB_PATH) ]; then cp $(DB_PATH) archive/de_ecosystem_$$(date +%Y%m%d_%H%M%S).duckdb; echo "archived $(DB_PATH)"; fi
-	rm -f $(DB_PATH) $(DB_PATH).wal
 	rm -rf ~/.local/share/dlt/pipelines/rss_articles ~/.local/share/dlt/pipelines/bluesky_posts
 
 # ── The grammar of data, as Makefile targets (map to the Part 2 sentence) ──

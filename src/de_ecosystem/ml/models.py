@@ -16,7 +16,7 @@ from sklearn.linear_model import LogisticRegression
 from xorq.expr.ml import Pipeline as XorqPipeline
 from de_ecosystem.ml.features import build_feature_matrix
 from de_ecosystem.ml.splits import make_splits
-from de_ecosystem.config import DE_TOOLS, DE_REPOS, TOOL_REPOS
+from de_ecosystem.stack import stack
 from de_ecosystem.settings import settings
 
 FEATURE_COLS = ["star_count", "pypi_downloads", "article_mentions", "buzz_score"]
@@ -44,7 +44,7 @@ def train_and_predict(
         con = settings.backend()
         settings.load_tables_to_backend(con)
     if tool_repo_pairs is None:
-        tool_repo_pairs = list(TOOL_REPOS.items())
+        tool_repo_pairs = list(stack.tool_repos.items())
 
     matrix = build_feature_matrix(con, tool_repo_pairs)
 

@@ -2,8 +2,8 @@ import time
 
 import duckdb
 import requests
-from de_ecosystem.config import DE_TOOLS
 from de_ecosystem.settings import settings
+from de_ecosystem.stack import stack
 
 PYPISTATS_URL = "https://pypistats.org/api/packages/{package}/overall"
 MAX_RETRIES = 4
@@ -23,8 +23,11 @@ def _fetch_overall(package: str) -> list[dict]:
 
 
 def load_pypi(db_path: str = settings.db_path, packages: list[str] | None = None) -> None:
-    """Load PyPI download stats from pypistats.org into DuckDB (idempotent upsert)."""
-    packages = packages or DE_TOOLS
+    """Load PyPI download stats from pypistats.org into DuckDB (idempotent upsert).
+
+    Defaults to the tool list in stack.yaml (momentum.tools).
+    """
+    packages = packages or stack.tools
     con = duckdb.connect(db_path)
     con.execute("""
         CREATE TABLE IF NOT EXISTS raw_pypi_downloads (

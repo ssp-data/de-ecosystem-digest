@@ -1,5 +1,5 @@
 import duckdb
-from de_ecosystem.config import DE_REPOS
+from de_ecosystem.stack import stack
 from de_ecosystem.settings import settings
 
 
@@ -10,7 +10,7 @@ def load_github_dev(
 ) -> None:
     """Load GH Archive events from local NDJSON/JSON.gz files, filtered to DE repos."""
     data_glob = data_glob or settings.github_data_glob()
-    repos = repos or DE_REPOS
+    repos = repos or stack.github_repos
     repo_list = ", ".join(f"'{r}'" for r in repos)
     con.execute("""
         CREATE TABLE IF NOT EXISTS raw_github_events (

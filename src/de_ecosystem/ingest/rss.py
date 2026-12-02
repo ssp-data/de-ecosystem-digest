@@ -2,7 +2,7 @@ import dlt
 import feedparser
 from datetime import datetime
 from typing import Generator
-from de_ecosystem.config import DE_FEEDS
+from de_ecosystem.stack import stack
 from de_ecosystem.settings import settings
 
 
@@ -35,7 +35,7 @@ def _parse_feed(feed_url: str) -> Generator[dict, None, None]:
 
 @dlt.resource(write_disposition="merge", primary_key="id")
 def articles(feeds: list[str] | None = None) -> Generator:
-    for feed_url in (feeds or DE_FEEDS):
+    for feed_url in (feeds or stack.rss_feeds):
         yield from _parse_feed(feed_url)
 
 

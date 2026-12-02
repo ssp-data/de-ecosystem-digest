@@ -2,6 +2,7 @@ from datetime import datetime, timedelta
 import pandas as pd
 import xorq.api as xo
 import xorq.vendor.ibis as ibis
+from de_ecosystem.stack import keyword_pattern
 
 
 def social_buzz_score(
@@ -11,6 +12,7 @@ def social_buzz_score(
 ) -> object:
     """
     Engagement-weighted buzz score for a keyword in Bluesky posts, last N days.
+    The keyword matches whole words only, case-insensitive.
     Score = post_count + likes*2 + reposts*3.
     Returns xorq memtable with one row.
     """
@@ -18,7 +20,7 @@ def social_buzz_score(
     t = con.table("posts")
     filtered = t.filter([
         t.created_at > cutoff,
-        t.text.lower().contains(keyword.lower()),
+        t.text.lower().re_search(keyword_pattern(keyword)),
     ])
     agg = filtered.agg(
         post_count=t.id.count(),

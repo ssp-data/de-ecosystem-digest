@@ -1,9 +1,8 @@
 import dlt
 import requests
 from typing import Generator
-from de_ecosystem.config import BSKY_SOURCES
-from de_ecosystem.settings import settings
 from de_ecosystem.stack import stack
+from de_ecosystem.settings import settings
 
 BSKY_API = "https://public.api.bsky.app/xrpc"
 MAX_PAGES = stack.bsky_max_pages  # 100 posts per page — bounds ingest on busy list feeds
@@ -62,7 +61,7 @@ def _fetch_source(uri: str) -> Generator[dict, None, None]:
 
 @dlt.resource(write_disposition="merge", primary_key="id")
 def posts(feed_uris: list[str] | None = None) -> Generator:
-    uris = feed_uris or BSKY_SOURCES + (
+    uris = feed_uris or stack.bsky_feeds + (
         [settings.bsky_feed_uri] if settings.bsky_feed_uri else []
     )
     for uri in dict.fromkeys(uris):

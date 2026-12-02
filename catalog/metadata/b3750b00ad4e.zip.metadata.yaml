@@ -1,4 +1,4 @@
-md5sum: d4b6c2f3341358b717a89e3c53b2cdfb
+md5sum: fb0ff30cf719601cca614d99b4b7f8ac
 backends:
   - xorq_datafusion
 expr_metadata:
@@ -8,7 +8,7 @@ expr_metadata:
     downloads: int64
     package: string
   cache_keys:
-    key: xorq_cache-snapshot-4788a41e541c0526df207922813c0377
+    key: xorq_cache-snapshot-ab7a806b9cefb6a1574a8842e1e17a69
     relative_path: parquet
   sql_queries:
     - - main
@@ -22,7 +22,7 @@ expr_metadata:
         WHERE
           "t0"."package" = 'dbt-core'
           AND "t0"."category" = 'without_mirrors'
-          AND "t0"."date" > DATE_TRUNC('DAY', '2026-05-14')
+          AND "t0"."date" > DATE_TRUNC('DAY', '2026-09-03')
         ORDER BY
           "t0"."date" ASC
   lineage:
@@ -30,7 +30,7 @@ expr_metadata:
     root: "@sort_1"
     nodes:
       - id: "@sort_1"
-        snapshot_hash: a4f38c87079ab15ca5784b642dffa1f9
+        snapshot_hash: b3750b00ad4e11245d671551e4dbd447
         type: Sort
         label: Sort
         is_boundary: false
@@ -39,7 +39,7 @@ expr_metadata:
           downloads: int64
           package: string
       - id: "@project_2"
-        snapshot_hash: b8225573ba8cf4c36a618de073af3fcf
+        snapshot_hash: 3f7c65bdfc9782b9b9f13cb079af777e
         type: Project
         label: Project
         is_boundary: false
@@ -48,12 +48,12 @@ expr_metadata:
           downloads: int64
           package: string
       - id: "@sort_key_3"
-        snapshot_hash: 3fe956d5351dd8eb49c1c80c5c43a304
+        snapshot_hash: 947307dd32468a74125654affe074e52
         type: SortKey
         label: SortKey
         is_boundary: false
       - id: "@filter_4"
-        snapshot_hash: fa70c81cb13faaecfa01169d901290c6
+        snapshot_hash: b4a20e56b164bd2a9dec2f1768f31c49
         type: Filter
         label: Filter
         is_boundary: false
@@ -63,22 +63,22 @@ expr_metadata:
           downloads: int64
           package: string
       - id: "@field_5"
-        snapshot_hash: ed1d839f139cba0b7ba469eae888e903
+        snapshot_hash: d982690b5d2cf74940f0255be2b234c9
         type: Field
         label: "Field:date"
         is_boundary: false
       - id: "@field_6"
-        snapshot_hash: 75be31cd871f1da30aa1d4321e08d9d1
+        snapshot_hash: 129eab27cad55de49b6d303c06960961
         type: Field
         label: "Field:downloads"
         is_boundary: false
       - id: "@field_7"
-        snapshot_hash: e6cb32f5a38b30e20762cdc99d013524
+        snapshot_hash: a853fbf28d4e703a98542fd0ef015fee
         type: Field
         label: "Field:package"
         is_boundary: false
       - id: "@field_8"
-        snapshot_hash: 446695a277486581d00b69b38e1103a2
+        snapshot_hash: ae8f3ef93efe2cea6d62503e2b5e5453
         type: Field
         label: "Field:date"
         is_boundary: false
@@ -106,7 +106,7 @@ expr_metadata:
         label: Equals
         is_boundary: false
       - id: "@greater_12"
-        snapshot_hash: 1ac8793e29ce66938bcee9d8258e5ad4
+        snapshot_hash: aa2b0a605894c4cef7a3742a8eb92009
         type: Greater
         label: Greater
         is_boundary: false
@@ -136,9 +136,9 @@ expr_metadata:
         label: "Field:date"
         is_boundary: false
       - id: "@literal_18"
-        snapshot_hash: 479392d441c0e12c863eb5947b871551
+        snapshot_hash: d541ac3ecdaa562a046fd035838c6ddf
         type: Literal
-        label: "Literal: 2026-05-14"
+        label: "Literal: 2026-09-03"
         is_boundary: false
     edges:
       - from: "@sort_1"
