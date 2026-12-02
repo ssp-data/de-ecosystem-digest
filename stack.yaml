@@ -1,4 +1,5 @@
-# The declarative data stack — the whole pipeline described in one file.
+# The declarative data stack — the whole pipeline described in ONE file:
+# engine, sources (feeds, Bluesky, GitHub), and every tracked tool + keyword.
 # Precedence: environment variable > stack.yaml > built-in default.
 # (e.g. DE_ENGINE, DE_DB_PATH, DE_WINDOW_DAYS, DE_BSKY_MAX_PAGES override these.)
 
@@ -6,13 +7,157 @@ engine: datafusion              # duckdb | datafusion | snowflake  <- swap the e
 db_path: de_ecosystem.duckdb
 
 sources:                        # nouns — dlt ingests these (outside the grammar)
+  rss:
+    vendor:                     # vendor / project blogs
+      - https://www.getdbt.com/blog/rss.xml
+      - https://dagster.io/blog/rss.xml
+      - https://airbyte.com/blog/rss.xml
+      - https://preset.io/blog/rss.xml
+      - https://motherduck.com/blog/rss.xml
+      - https://ibis-project.org/blog/rss.xml
+      - https://www.astronomer.io/blog/rss.xml
+      - https://www.datafold.com/blog/rss.xml
+      - https://towardsdatascience.com/feed
+    community:                  # personal DE blogs + newsletters (https://www.ssp.sh/brain/rss-feeds-for-data-engineering)
+      - https://www.blef.fr/blog/rss/
+      - https://seattledataguy.substack.com/feed
+      - https://www.theseattledataguy.com/feed/
+      - https://www.confessionsofadataguy.com/feed/
+      - https://petrjanda.substack.com/feed
+      - https://stkbailey.substack.com/feed
+      - https://benn.substack.com/feed
+      - https://www.dataengineeringweekly.com/feed
+      - https://medium.com/feed/@maximebeauchemin
+      - https://davidsj.substack.com/feed
+      - https://fromanengineersight.substack.com/feed
+      - https://groupby1.substack.com/feed
+      - https://roundup.getdbt.com/feed
+      - https://pedram.substack.com/feed
+      - https://mehdio.substack.com/feed
+      - https://msmullins.substack.com/feed
+      - https://fieldnotesondata.substack.com/feed
+      - https://moderndata101.substack.com/feed
+      - https://www.kahandatasolutions.com/blog.rss
+      - https://semanticinsight.wordpress.com/feed/
+      - https://tobilg.com/rss.xml
+      - https://tayloramurphy.substack.com/feed
+      - https://win.hyperquery.ai/feed
+      - https://eczachly.substack.com/feed
+      - https://dataengineeringcentral.substack.com/feed
+      - https://moderndataengineering.substack.com/feed
+      - https://sqlpatterns.com/feed
+      - https://www.datatinkerer.io/feed
+      - https://uncledata.substack.com/feed
+      - https://joereis.substack.com/feed
+      - https://practicaldatamodeling.substack.com/feed
+      - https://dataarchitecture.substack.com/feed
+      - https://juhache.substack.com/feed
+      - https://sympathetic.ink/feed.xml
+      - https://askvinnie.substack.com/feed
+      - https://materializedview.io/feed
+      - https://www.pracdata.io/feed
+      - https://rmoff.net/index.xml
+      - https://blog.christoolivier.com/feed
+      - https://dataengineeringcommunity.substack.com/feed
+      - https://dataespresso.substack.com/feed
+      - https://datajargon.substack.com/feed
+      - https://thedatatoolbox.substack.com/feed
+      - https://groupby1.mattarderne.com/feed
+      - https://blog.mehdio.com/feed
+      - https://alirezasadeghi1.substack.com/feed
+      - https://boundlessnotions.substack.com/feed
+      - https://dataproducts.substack.com/feed
+      - https://blog.dataexpert.io/feed
+      - https://archiew.substack.com/feed
+      - https://dataopsleadership.substack.com/feed
+      - https://databased.pedramnavid.com/feed
+      - https://sarahsnewsletter.substack.com/feed
+      - https://hubertdulay.substack.com/feed
+      - https://themetagridnotes.substack.com/feed
   bluesky:
     max_pages: 40
+    feeds:                      # a feed generator (getFeed) and a DE people list (getListFeed)
+      - at://did:plc:edglm4muiyzty2snc55ysuqx/app.bsky.feed.generator/aaaaiwku4msx6
+      - at://did:plc:edglm4muiyzty2snc55ysuqx/app.bsky.graph.list/3l6zjwqkxeh2r
   github:
     slice: "data/raw/gharchive/*.json.gz"
+    # Repos tracked in GH Archive = every `repo:` under momentum.tools + these extras.
+    extra_repos:
+      - evidence-dev/evidence
+      - rilldata/rill
+      - sqlglot/sqlglot
+      - open-metadata/OpenMetadata
+      - microsoft/azure-data-factory
+      - awslabs/aws-glue-libs
 
 momentum:                       # the digest metric
   window_days: 90               # 90 = laptop pulse; 365 = warehouse year-in-review
-  tools: [dbt-core, dagster, dlt, ibis-framework, xorq, apache-airflow, polars,
-          duckdb, great-expectations, pyiceberg, prefect, mage-ai, sqlmesh,
-          soda-core, pydantic, sqlglot]
+  # PyPI packages grouped by category; categories become filters + dashboards in Rill.
+  # Each package = one pypistats call (~1-3s). Where the tool isn't Python, the
+  # package is its SDK/client (kestra, temporalio, ...).
+  #   keyword: case-insensitive substring matched in Bluesky posts + article titles
+  #            for buzz (default: the package name). Avoid everyday words.
+  #   repo:    GitHub repo for the health score + ML features (optional).
+  tools:
+    orchestration:
+      apache-airflow: {keyword: airflow, repo: apache/airflow}
+      dagster: {repo: dagster-io/dagster}
+      prefect: {repo: prefecthq/prefect}
+      mage-ai: {keyword: mage, repo: mage-ai/mage-ai}
+      luigi:
+      kedro:
+      temporalio: {keyword: temporal}
+      kestra:
+      flytekit: {keyword: flyte}
+      orchest: {keyword: orchest.io}
+      rivers:
+      python-nomad:
+      azkaban:
+    transformation:
+      dbt-core: {keyword: dbt, repo: dbt-labs/dbt-core}
+      sqlmesh: {repo: TobikoData/sqlmesh}
+      sqlglot: {repo: tobymao/sqlglot}
+      ibis-framework: {keyword: ibis, repo: ibis-project/ibis}
+      xorq: {repo: xorq-labs/xorq}
+    sql_engines:
+      duckdb: {repo: duckdb/duckdb}
+      polars: {repo: pola-rs/polars}
+      datafusion:
+      pyspark: {keyword: spark}
+      pyarrow: {keyword: apache arrow}
+    table_formats:
+      pyiceberg: {keyword: iceberg, repo: apache/iceberg}
+      deltalake: {keyword: delta lake}
+    ingestion:
+      dlt: {repo: dlt-hub/dlt}
+      airbyte:
+      meltano:
+      sling:
+    data_quality:
+      great-expectations: {keyword: great expectations, repo: great-expectations/great_expectations}
+      soda-core: {keyword: soda, repo: sodadata/soda-core}
+      pydantic: {repo: pydantic/pydantic}
+    semantic_and_catalog:
+      boring-semantic-layer: {keyword: boring semantic}
+      dbt-metricflow: {keyword: metricflow}
+      acryl-datahub: {keyword: datahub}
+      openmetadata-ingestion: {keyword: openmetadata}
+    bi:
+      apache-superset: {keyword: superset}
+    ai:
+      fastmcp:
+
+# Tools with no (meaningful) PyPI package: tracked only by keyword mentions in
+# Bluesky posts + article titles. name: keyword — pick keywords that aren't
+# everyday words ("evidence.dev", not "evidence").
+buzz_only:
+  bi: {rill: rill, evidence: evidence.dev, lightdash: lightdash,
+       observable-framework: observable framework, shaper: shaper,
+       metabase: metabase, redash: redash}
+  orchestration: {n8n: n8n, oozie: oozie, argo-workflows: argo workflows,
+                  windmill: windmill, step-functions: step functions}
+  concepts: {semantic-layer: semantic layer, data-contract: data contract,
+             lakehouse: lakehouse, data-mesh: data mesh, medallion: medallion,
+             reverse-etl: reverse etl, cdc: change data capture,
+             data-catalog: data catalog, data-lineage: data lineage,
+             software-defined-asset: software-defined asset}
