@@ -1,0 +1,77 @@
+type: canvas
+display_name: DE Ecosystem — All Years (PyPI)
+
+# Only PyPI components here, so "All time" spans the PyPI history (not articles
+# back to 2009) and the lines stay visible. Weekly grain smooths the daily noise.
+time_ranges: [P6M, P12M, inf]
+defaults:
+  time_range: inf
+
+filters:
+  enable: true
+  pinned: [category, package]
+
+rows:
+  - height: 90px
+    items:
+      - width: 12
+        markdown:
+          content: |
+            ## All years — PyPI downloads (weekly, without mirrors)
+            ⚠ On 2026-08-24 PyPI stopped counting metadata requests, so every line steps down there — a counting change, not a real drop. History is kept across runs (pypistats itself only serves the last 180 days).
+
+  - height: 160px
+    items:
+      - width: 12
+        kpi_grid:
+          metrics_view: pypi_downloads
+          measures: [total_downloads, avg_daily_downloads]
+
+  - height: 460px
+    items:
+      - width: 12
+        line_chart:
+          metrics_view: pypi_downloads
+          title: Downloads per package (weekly)
+          time_filters: tr=inherit&grain=week
+          color:
+            field: package
+            type: nominal
+            limit: 50
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+
+  - height: 400px
+    items:
+      - width: 6
+        line_chart:
+          metrics_view: pypi_downloads
+          title: Downloads per category (weekly)
+          time_filters: tr=inherit&grain=week
+          color:
+            field: category
+            type: nominal
+            limit: 20
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+      - width: 6
+        bar_chart:
+          metrics_view: pypi_downloads
+          title: Avg daily downloads per package
+          color: primary
+          x:
+            type: nominal
+            field: package
+            limit: 50
+            sort: -y
+          y:
+            type: quantitative
+            field: avg_daily_downloads

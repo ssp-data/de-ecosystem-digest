@@ -1,0 +1,24 @@
+version: 1
+type: metrics_view
+display_name: GitHub Events
+
+model: github_events
+timeseries: created_at
+
+dimensions:
+  - column: repo_name
+    display_name: Repo
+  - column: event_type
+  - column: actor_login
+    display_name: Actor
+
+measures:
+  - name: event_count
+    expression: COUNT(*)
+    format_preset: humanize
+
+explore:
+  display_name: GitHub Events
+  time_ranges: [P30D, P90D, P12M, inf]
+  defaults:
+    time_range: inf

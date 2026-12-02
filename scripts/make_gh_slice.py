@@ -2,14 +2,14 @@
 
 Reads from a source glob (default: the reference repo's downloaded hours) and
 writes data/raw/gharchive/de-slice.json.gz with only rows whose repo.name is in
-DE_REPOS. Run once to (re)generate the committed slice:
+stack.github_repos (stack.yaml). Run once to (re)generate the committed slice:
 
     uv run python scripts/make_gh_slice.py \
         --src '/home/sspaeti/Documents/work/xorq/de-ecosystem-digest/data/raw/gharchive/*.json.gz'
 """
 import argparse
 import duckdb
-from de_ecosystem.config import DE_REPOS
+from de_ecosystem.stack import stack
 
 OUT = "data/raw/gharchive/de-slice.json.gz"
 
@@ -19,7 +19,7 @@ def main() -> None:
     ap.add_argument("--src", required=True, help="glob of source GH Archive .json.gz hours")
     args = ap.parse_args()
 
-    repo_list = ", ".join(f"'{r}'" for r in DE_REPOS)
+    repo_list = ", ".join(f"'{r}'" for r in stack.github_repos)
     con = duckdb.connect()
     con.execute(f"""
         COPY (

@@ -1,0 +1,109 @@
+type: canvas
+display_name: DE Ecosystem Overview
+
+time_ranges: [P30D, P90D, P6M, P12M, inf]
+defaults:
+  time_range: P6M   # "All time" spans articles back to 2009 → yearly buckets hide daily lines
+
+filters:
+  enable: true
+  pinned: [category, package, tool]
+
+rows:
+  - height: 90px
+    items:
+      - width: 12
+        markdown:
+          content: "## DE Ecosystem Digest — last 6 months · see *All years* and the per-category dashboards for more · ⚠ PyPI stopped counting metadata requests on 2026-08-24, so downloads step down there (not a real drop)"
+
+  - height: 160px
+    items:
+      - width: 12
+        kpi_grid:
+          metrics_view: pypi_downloads
+          measures: [total_downloads, avg_daily_downloads]
+
+  - height: 420px
+    items:
+      - width: 12
+        line_chart:
+          metrics_view: pypi_downloads
+          title: PyPI downloads per package (daily, without mirrors)
+          color:
+            field: package
+            type: nominal
+            limit: 30
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+
+  - height: 380px
+    items:
+      - width: 6
+        line_chart:
+          metrics_view: tool_mentions
+          title: Tool buzz over time (Bluesky + articles)
+          color:
+            field: tool
+            type: nominal
+            limit: 10
+          x:
+            type: temporal
+            field: mentioned_at
+          y:
+            type: quantitative
+            field: buzz_score
+      - width: 6
+        bar_chart:
+          metrics_view: tool_mentions
+          title: Total buzz per tool
+          color: primary
+          x:
+            type: nominal
+            field: tool
+            limit: 30
+            sort: -y
+          y:
+            type: quantitative
+            field: buzz_score
+
+  - height: 340px
+    items:
+      - width: 4
+        bar_chart:
+          metrics_view: articles
+          title: Articles published
+          color: primary
+          x:
+            type: temporal
+            field: published_at
+          y:
+            type: quantitative
+            field: article_count
+      - width: 4
+        bar_chart:
+          metrics_view: posts
+          title: Bluesky posts
+          color: primary
+          x:
+            type: temporal
+            field: created_at
+          y:
+            type: quantitative
+            field: post_count
+      - width: 4
+        bar_chart:
+          metrics_view: github_events
+          title: GitHub events by repo
+          color: primary
+          x:
+            type: nominal
+            field: repo_name
+            limit: 10
+            sort: -y
+          y:
+            type: quantitative
+            field: event_count

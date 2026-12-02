@@ -1,0 +1,29 @@
+version: 1
+type: metrics_view
+display_name: PyPI Downloads
+description: Daily PyPI downloads per package (without mirrors), from pypistats.
+
+model: pypi_downloads
+timeseries: date
+smallest_time_grain: day
+
+dimensions:
+  - column: package
+  - column: category
+
+measures:
+  - name: total_downloads
+    expression: SUM(downloads)
+    format_preset: humanize
+  - name: avg_daily_downloads
+    expression: SUM(downloads) / NULLIF(COUNT(DISTINCT date), 0)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+explore:
+  display_name: PyPI Downloads
+  time_ranges: [P30D, P90D, P6M, P12M, inf]
+  defaults:
+    time_range: inf
+    measures: [total_downloads, avg_daily_downloads]
+    dimensions: [package, category]

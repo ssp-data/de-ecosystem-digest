@@ -1,0 +1,30 @@
+version: 1
+type: metrics_view
+display_name: Bluesky Posts
+
+model: posts
+timeseries: created_at
+
+dimensions:
+  - column: author_handle
+    display_name: Author
+
+measures:
+  - name: post_count
+    expression: COUNT(*)
+    format_preset: humanize
+  - name: total_likes
+    expression: SUM(likes)
+    format_preset: humanize
+  - name: total_reposts
+    expression: SUM(reposts)
+    format_preset: humanize
+  - name: total_replies
+    expression: SUM(reply_count)
+    format_preset: humanize
+
+explore:
+  display_name: Bluesky Posts
+  time_ranges: [P30D, P90D, P12M, inf]
+  defaults:
+    time_range: P12M

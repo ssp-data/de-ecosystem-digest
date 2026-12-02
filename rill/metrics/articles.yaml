@@ -1,0 +1,28 @@
+version: 1
+type: metrics_view
+display_name: Articles (RSS)
+
+model: articles
+timeseries: published_at
+
+dimensions:
+  - column: source_name
+    display_name: Source
+  - column: author
+  - column: title
+    uri: url
+
+measures:
+  - name: article_count
+    expression: COUNT(*)
+    format_preset: humanize
+  - name: avg_word_count
+    expression: AVG(word_count)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+explore:
+  display_name: Articles (RSS)
+  time_ranges: [P30D, P90D, P12M, inf]
+  defaults:
+    time_range: P12M

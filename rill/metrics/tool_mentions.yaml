@@ -1,0 +1,34 @@
+version: 1
+type: metrics_view
+display_name: Tool Mentions (Digest Buzz)
+description: >
+  One row per Bluesky post or article title that mentions a DE tool keyword
+  (same TOOL_KEYWORDS rule as digest.py). Buzz = 1 + likes*2 + reposts*3.
+
+model: tool_mentions
+timeseries: mentioned_at
+
+dimensions:
+  - column: tool
+  - column: category
+  - column: tracked
+    description: pypi = also has PyPI downloads; mentions_only = keyword buzz only (BI tools, concepts)
+  - column: channel
+
+measures:
+  - name: mentions
+    expression: COUNT(*)
+    format_preset: humanize
+  - name: buzz_score
+    expression: SUM(buzz)
+    format_preset: humanize
+  - name: total_likes
+    expression: SUM(likes)
+    format_preset: humanize
+
+explore:
+  display_name: Tool Mentions (Digest Buzz)
+  time_ranges: [P30D, P90D, P6M, P12M, inf]
+  defaults:
+    time_range: inf
+    measures: [buzz_score, mentions]
