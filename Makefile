@@ -17,6 +17,7 @@ ingest: ## Run all dlt ingest pipelines into DuckDB (outside the grammar)
 	uv run python -c "from de_ecosystem.ingest.rss import run_rss_pipeline; run_rss_pipeline()"
 	uv run python -c "from de_ecosystem.ingest.bluesky import run_bluesky_pipeline; run_bluesky_pipeline()"
 	uv run python -c "from de_ecosystem.ingest.pypi import load_pypi; load_pypi()"
+	uv run python -c "from de_ecosystem.ingest.npm import load_npm; load_npm()"
 	uv run python -c "from de_ecosystem.ingest.github import load_github; load_github()"
 
 summary: ## Ingest overview with DuckDB bar() charts

@@ -20,7 +20,7 @@ rows:
         markdown:
           content: |
             ## Data Quality
-            PyPI: great-expectations, soda-core, pydantic<br>Mentions only: —
+            **PyPI:** great-expectations, soda-core, pydantic · **npm:** — · **mentions only:** —
   - height: 420px
     items:
       - width: 8

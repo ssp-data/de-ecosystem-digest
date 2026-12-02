@@ -1,7 +1,7 @@
 # DE Ecosystem Digest
 
 A minimal [xorq](https://github.com/xorq-labs/xorq) project that builds a **Data
-Engineering ecosystem momentum digest** from four public signals — and uses it to
+Engineering ecosystem momentum digest** from five public signals — and uses it to
 demonstrate the *grammar of data* (noun → verb → template → modifier → manifest →
 execute) from [Part 1](https://xorq.dev/blog/grammar-for-data-engineering/).
 
@@ -10,21 +10,22 @@ execute) from [Part 1](https://xorq.dev/blog/grammar-for-data-engineering/).
 Which data engineering tools are actually gaining momentum — not which have the
 biggest install base? Star counts and total downloads reward incumbents and
 transitive dependencies; they don't tell you what the community is *moving toward*
-right now. This project pulls four public signals about the DE ecosystem and lets
+right now. This project pulls five public signals about the DE ecosystem and lets
 you rank tools by **change** (growth, velocity, buzz) instead of absolute size —
 so a fast-rising newcomer can outrank a large-but-flat incumbent.
 
 ## The data
 
-All four sources are ingested with [dlt](https://dlthub.com) into a local DuckDB
-file (`make ingest`). Each is a different angle on the same question — what's the DE
+All five sources are ingested into a local DuckDB file (`make ingest`) — RSS and
+Bluesky with [dlt](https://dlthub.com), the rest with small incremental loaders. Each is a different angle on the same question — what's the DE
 ecosystem paying attention to?
 
 | Source | What we pull | What you can analyze |
 |--------|--------------|----------------------|
-| **[Data Engineering RSS feeds](https://www.ssp.sh/brain/rss-feeds-for-data-engineering)** | Posts from ~90 vendor + community DE blogs | What people are *writing about* — tool mentions, publishing rate per source |
-| **Bluesky posts** | Recent posts matching each tool's keyword | Social buzz — what people are *talking about*, trending hashtags |
-| **PyPI downloads** | Daily download counts per package | Adoption *trend* — 90-day growth %, acceleration, not just raw volume |
+| **[Data Engineering RSS feeds](https://www.ssp.sh/brain/rss-feeds-for-data-engineering)** | Posts from ~64 vendor + community DE blogs | What people are *writing about* — tool mentions, publishing rate per source |
+| **Bluesky posts** | Posts from a DE feed + a DE people list | Social buzz — tool keyword mentions (whole words), trending hashtags |
+| **PyPI downloads** | Daily download counts per package ([pypistats](https://pypistats.org), without mirrors) | Adoption *trend* — 90-day growth %, acceleration, not just raw volume |
+| **npm downloads** | Daily download counts ([api.npmjs.org](https://github.com/npm/registry/blob/main/docs/download-counts.md)) for tools that ship on npm, not PyPI — Evidence, Lightdash, Observable Framework, Mosaic, Cube, Malloy, n8n, Windmill | Same trend view for the JS side of the ecosystem — kept **separate** from PyPI (see [Reading the numbers](#reading-the-numbers)) |
 | **GitHub Archive events** | Push / PR / star events from the GH event firehose | Developer *activity* — star velocity, PR merge rate |
 
 Once ingested, the tables are yours to query directly, or via the curated
@@ -35,9 +36,20 @@ composite) that the digest is built from.
 
 ```bash
 make install
-make ingest     # dlt → de_ecosystem.duckdb (RSS, Bluesky, PyPI, GitHub)
-make digest     # the momentum leaderboard (+ why raw downloads mislead)
+make            # = make full-pipeline: ingest → digest → catalog → … → opens the Rill dashboard
 ```
+
+Or step by step:
+
+```bash
+make ingest     # → de_ecosystem.duckdb (RSS, Bluesky, PyPI, npm, GitHub)
+make digest     # the momentum leaderboard (+ why raw downloads mislead)
+make dashboard  # export to Parquet + start the Rill dashboard (http://localhost:9009)
+```
+
+Every load is incremental and **history is kept**: pypistats only serves the last
+180 days, so the DB is the only place older PyPI data lives. `make clean` backs the
+DB up to `archive/` and resets the dlt state, but no longer deletes data.
 
 Raw PyPI downloads put **pydantic** on top — because half of PyData depends on it,
 not because it has momentum. The digest instead ranks by a composite of
@@ -45,12 +57,66 @@ change/acceleration (PyPI trend, GitHub star velocity, Bluesky buzz, blog mentio
 
 ## Declarative stack
 
-The whole pipeline — engine, sources, and the momentum metric — is described in one
-readable file, [`stack.yaml`](stack.yaml). Swap `engine: duckdb` there and the
-digest re-binds; adjust `momentum.window_days` and the leaderboard follows.
+The whole pipeline is described in one readable file, [`stack.yaml`](stack.yaml) —
+engine, RSS feeds, Bluesky feeds, GitHub repos, and every tracked tool. Swap
+`engine: duckdb` there and the digest re-binds; adjust `momentum.window_days` and
+the leaderboard follows. To track a new tool, add one line under its category:
+
+```yaml
+momentum:
+  tools:
+    orchestration:
+      apache-airflow: {keyword: airflow, repo: apache/airflow}   # PyPI package
+      kestra:                                                    # keyword = name
+      n8n: {npm: n8n, pypi: false}                               # npm only
+buzz_only:                                                       # no package at all
+  bi: {rill: rill, metabase: metabase}
+```
+
+- the key is the **PyPI package** (`pypi: false` for npm-only tools)
+- `keyword`: whole word(s) matched in Bluesky posts + article titles for buzz
+  (default: the name; avoid everyday words, e.g. `cube.dev`, not `cube`)
+- `repo`: GitHub repo for the health score + ML features
+- `npm`: npm package for npm downloads
+- the **category** becomes a filter and its own dashboard in Rill
+- tools removed from `stack.yaml` keep their history in the DB but leave the dashboards
+
 Precedence is **environment variable > `stack.yaml` > built-in default**, so the
 YAML is the source of truth while env vars (`DE_ENGINE`, `DE_WINDOW_DAYS`,
 `DE_BSKY_MAX_PAGES`, …) still override for one-off runs.
+
+## Dashboard (Rill)
+
+`make dashboard` exports the DuckDB tables to Parquet (`rill/data/`, so Rill never
+holds the DuckDB lock during `make ingest`) and starts [Rill](https://www.rilldata.com)
+on the `rill/` project:
+
+- **Overview**: last 6 months of PyPI downloads per package, tool buzz, articles, posts, GitHub
+- **All Years**: full PyPI + npm history, weekly
+- **One dashboard per category** (orchestration, BI, semantic layer, table formats, …),
+  generated from `stack.yaml` by `scripts/rill_export.py`
+- **Explore** dashboards per source for slice-and-dice
+
+Filters are per session: open a filter pill (e.g. *Package*), pick `pydantic`, and
+switch it to **Exclude**; the saved defaults stay untouched.
+
+## Reading the numbers
+
+The raw numbers match the registries exactly (checked per day against pypistats and
+the npm API). How to read them:
+
+- **PyPI changed its counting on 2026-08-24**: metadata-only requests stopped
+  counting ([PyPI blog](https://blog.pypi.org/posts/2026-08-31-download-counts/)), so
+  every PyPI line steps down there. It's a counting change, not a real drop, and its
+  size differs per package, so growth % across that date is distorted.
+- **PyPI vs npm aren't comparable 1:1.** Different registries, users and counting:
+  npm counts every tarball fetch (CI, every fresh `npm install`), while PyPI here
+  excludes mirrors. Compare **trends within a registry**, not absolute numbers across them.
+- **SDK packages are proxies.** For tools that aren't Python/JS libraries (Kestra,
+  Temporal, Paimon, Cube, …) the package is the SDK or client, which measures
+  people building *on* the tool, not usage of the tool itself.
+- **Charts end on the last complete week** (Mon–Sun), so a partial week doesn't
+  plot as a fake drop.
 
 ## The grammar, as Makefile targets
 
@@ -146,11 +212,15 @@ engines.py           # multi-engine runner
 grammar.py           # noun/verb/template/modifier/run-sentence demos
 src/de_ecosystem/
   settings.py        # engine switch + DuckDB→backend bridge
-  ingest/            # dlt: rss, bluesky, pypi, github (outside the grammar)
+  stack.py           # loads stack.yaml (sources, tools, keywords, categories)
+  ingest/            # rss + bluesky (dlt), pypi, npm, github (outside the grammar)
   catalog/           # xorq expressions: articles, pypi, github, social, composite
   ml/                # splits, features, models
 scripts/summary.py            # ingest overview
 scripts/catalog_register.py   # build + register curated entries (make catalog)
+scripts/rill_export.py        # DuckDB → Parquet + per-category dashboards (make dashboard)
+rill/                # Rill project: models, metrics views, canvas dashboards
+stack.yaml           # the declarative stack: the one file to edit
 catalog/             # the xorq catalog store — git-backed, regenerated by make catalog
 data/raw/gharchive/  # small committed GH-repo slice
 ```

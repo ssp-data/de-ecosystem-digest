@@ -20,7 +20,7 @@ rows:
         markdown:
           content: |
             ## Ingestion
-            PyPI: dlt, airbyte, meltano, sling, confluent-kafka<br>Mentions only: —
+            **PyPI:** dlt, airbyte, meltano, sling · **npm:** — · **mentions only:** —
   - height: 420px
     items:
       - width: 8

@@ -79,6 +79,8 @@ sources:                        # nouns — dlt ingests these (outside the gramm
     feeds:                      # a feed generator (getFeed) and a DE people list (getListFeed)
       - at://did:plc:edglm4muiyzty2snc55ysuqx/app.bsky.feed.generator/aaaaiwku4msx6
       - at://did:plc:edglm4muiyzty2snc55ysuqx/app.bsky.graph.list/3l6zjwqkxeh2r
+  npm:
+    start: 2025-01-01           # first load of a new npm package goes back to here (then incremental)
   github:
     slice: "data/raw/gharchive/*.json.gz"
     # Repos tracked in GH Archive = every `repo:` under momentum.tools + these extras.
@@ -98,6 +100,8 @@ momentum:                       # the digest metric
   #   keyword: case-insensitive whole word(s) matched in Bluesky posts + article titles
   #            for buzz (default: the package name). Avoid everyday words.
   #   repo:    GitHub repo for the health score + ML features (optional).
+  #   npm:     npm package → daily npm downloads (api.npmjs.org), shown separately from PyPI.
+  #   pypi: false  for tools that aren't on PyPI (then the name is just a label).
   tools:
     orchestration:
       apache-airflow: {keyword: airflow, repo: apache/airflow}
@@ -113,6 +117,8 @@ momentum:                       # the digest metric
       rivers:
       python-nomad:
       azkaban:
+      n8n: {npm: n8n, pypi: false}
+      windmill: {npm: windmill-client, pypi: false}   # Windmill's TS client (proxy)
     transformation:
       dbt-core: {keyword: dbt, repo: dbt-labs/dbt-core}
       sqlmesh: {repo: TobikoData/sqlmesh}
@@ -128,6 +134,11 @@ momentum:                       # the digest metric
     table_formats:
       pyiceberg: {keyword: iceberg, repo: apache/iceberg}
       deltalake: {keyword: delta lake}
+      # Python bindings/clients of JVM/Rust formats → proxies for adoption:
+      hudi: {keyword: apache hudi}               # hudi-rs binding
+      pypaimon: {keyword: paimon}
+      pyfluss: {keyword: fluss}
+      pylance: {keyword: lancedb}                # bare "lance" hits names
     ingestion:
       dlt: {repo: dlt-hub/dlt}
       airbyte:
@@ -137,13 +148,23 @@ momentum:                       # the digest metric
       great-expectations: {keyword: great expectations, repo: great-expectations/great_expectations}
       soda-core: {keyword: soda, repo: sodadata/soda-core}
       pydantic: {repo: pydantic/pydantic}
-    semantic_and_catalog:
+    semantic_layer:
       boring-semantic-layer: {keyword: boring semantic}
       dbt-metricflow: {keyword: metricflow}
+      sidemantic:
+      gooddata-sdk: {keyword: gooddata}
+      atscale:                                   # AtScale's AI-Link SDK
+      cube: {keyword: cube.dev, npm: "@cubejs-backend/server-core", pypi: false}  # bare "cube" = OLAP cube
+      malloy: {npm: "@malloydata/malloy", pypi: false}
+    data_catalog:
       acryl-datahub: {keyword: datahub}
       openmetadata-ingestion: {keyword: openmetadata}
     bi:
       apache-superset: {keyword: superset}
+      evidence: {keyword: evidence.dev, npm: "@evidence-dev/evidence", pypi: false}
+      lightdash: {npm: "@lightdash/cli", pypi: false}
+      observable-framework: {keyword: observable framework, npm: "@observablehq/framework", pypi: false}
+      mosaic: {keyword: uwdata mosaic, npm: "@uwdata/mosaic-core", pypi: false}
     ai:
       fastmcp:
 
@@ -151,11 +172,13 @@ momentum:                       # the digest metric
 # Bluesky posts + article titles (whole words). name: keyword — pick keywords that aren't
 # everyday words ("evidence.dev", not "evidence").
 buzz_only:
-  bi: {rill: rill, evidence: evidence.dev, lightdash: lightdash,
-       observable-framework: observable framework, shaper: shaper,
-       metabase: metabase, redash: redash}
-  orchestration: {n8n: n8n, oozie: oozie, argo-workflows: argo workflows,
-                  windmill: windmill, step-functions: step functions}
+  # Not on PyPI or npm: Rill + Shaper (Go binaries), Metabase (Java), Redash.
+  bi: {rill: rill, shaper: shaper, metabase: metabase, redash: redash}
+  semantic_layer: {looker: looker, lookml: lookml, honeydew: honeydew, metriql: metriql,
+                   snowflake-semantic-view: semantic view}
+  table_formats: {ducklake: ducklake, hoglake: hoglake}   # DuckDB extension / PostHog
+  orchestration: {oozie: oozie, argo-workflows: argo workflows,
+                  step-functions: step functions}
   concepts: {semantic-layer: semantic layer, data-contract: data contract,
              lakehouse: lakehouse, data-mesh: data mesh, medallion: medallion,
              reverse-etl: reverse etl, cdc: change data capture,

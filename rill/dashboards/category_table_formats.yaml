@@ -20,7 +20,7 @@ rows:
         markdown:
           content: |
             ## Table Formats
-            PyPI: pyiceberg, deltalake<br>Mentions only: —
+            **PyPI:** pyiceberg, deltalake, hudi, pypaimon, pyfluss, pylance · **npm:** — · **mentions only:** ducklake, hoglake
   - height: 420px
     items:
       - width: 8

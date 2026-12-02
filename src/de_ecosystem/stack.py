@@ -9,6 +9,7 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 import yaml
 
@@ -27,9 +28,12 @@ class Stack:
     github_extra_repos: list[str] = field(default_factory=list)
     window_days: int = 90
     tools: list[str] = field(default_factory=list)          # PyPI packages, stack.yaml order
+    all_tools: list[str] = field(default_factory=list)      # + npm-only tools (pypi: false)
     tool_categories: dict[str, str] = field(default_factory=dict)
     tool_keywords: dict[str, str] = field(default_factory=dict)
     tool_repos: dict[str, str] = field(default_factory=dict)  # PyPI package -> GitHub repo
+    npm_packages: dict[str, str] = field(default_factory=dict)  # tool -> npm package
+    npm_start: date = date(2025, 1, 1)                          # first npm load goes back to here
     # name -> (category, keyword) for tools tracked by mentions only (no PyPI)
     buzz_only: dict[str, tuple[str, str]] = field(default_factory=dict)
 
@@ -55,26 +59,40 @@ def keyword_pattern(keyword: str) -> str:
     return r"\b" + re.escape(keyword.lower()) + r"\b"
 
 
-def _parse_tools(raw: list | dict | None) -> tuple[list[str], dict, dict, dict]:
+@dataclass
+class _Tools:
+    pypi: list[str] = field(default_factory=list)
+    all: list[str] = field(default_factory=list)
+    categories: dict[str, str] = field(default_factory=dict)
+    keywords: dict[str, str] = field(default_factory=dict)
+    repos: dict[str, str] = field(default_factory=dict)
+    npm: dict[str, str] = field(default_factory=dict)
+
+
+def _parse_tools(raw: list | dict | None) -> _Tools:
     """`tools` is a flat list, {category: [pkg, ...]}, or
-    {category: {pkg: {keyword: .., repo: ..} | null}}."""
-    tools: list[str] = []
-    categories: dict[str, str] = {}
-    keywords: dict[str, str] = {}
-    repos: dict[str, str] = {}
+    {category: {name: {keyword, repo, npm, pypi} | null}}.
+
+    The name is the PyPI package unless `pypi: false` (npm-only tools)."""
+    out = _Tools()
     if isinstance(raw, list):
-        return list(raw), categories, keywords, repos
+        out.pypi, out.all = list(raw), list(raw)
+        return out
     for cat, entries in (raw or {}).items():
         items = entries.items() if isinstance(entries, dict) else ((t, None) for t in entries or [])
         for tool, attrs in items:
-            tools.append(tool)
-            categories[tool] = cat
             attrs = attrs or {}
+            out.all.append(tool)
+            if attrs.get("pypi", True):
+                out.pypi.append(tool)
+            out.categories[tool] = cat
             if attrs.get("keyword"):
-                keywords[tool] = str(attrs["keyword"])
+                out.keywords[tool] = str(attrs["keyword"])
             if attrs.get("repo"):
-                repos[tool] = str(attrs["repo"])
-    return tools, categories, keywords, repos
+                out.repos[tool] = str(attrs["repo"])
+            if attrs.get("npm"):
+                out.npm[tool] = str(attrs["npm"])
+    return out
 
 
 def _parse_buzz_only(raw: dict | None) -> dict[str, tuple[str, str]]:
@@ -95,7 +113,8 @@ def load_stack(path: str = STACK_FILE) -> Stack:
     bsky = sources.get("bluesky") or {}
     github = sources.get("github") or {}
     momentum = data.get("momentum") or {}
-    tools, categories, keywords, repos = _parse_tools(momentum.get("tools"))
+    tools = _parse_tools(momentum.get("tools"))
+    npm = sources.get("npm") or {}
     return Stack(
         engine=data.get("engine") or "datafusion",
         db_path=data.get("db_path") or "de_ecosystem.duckdb",
@@ -105,10 +124,13 @@ def load_stack(path: str = STACK_FILE) -> Stack:
         github_slice=github.get("slice") or "data/raw/gharchive/*.json.gz",
         github_extra_repos=list(github.get("extra_repos") or []),
         window_days=int(os.getenv("DE_WINDOW_DAYS") or momentum.get("window_days") or 90),
-        tools=tools,
-        tool_categories=categories,
-        tool_keywords=keywords,
-        tool_repos=repos,
+        tools=tools.pypi,
+        all_tools=tools.all,
+        tool_categories=tools.categories,
+        tool_keywords=tools.keywords,
+        tool_repos=tools.repos,
+        npm_packages=tools.npm,
+        npm_start=date.fromisoformat(str(npm.get("start") or "2025-01-01")),
         buzz_only=_parse_buzz_only(data.get("buzz_only")),
     )
 

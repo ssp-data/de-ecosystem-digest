@@ -19,7 +19,7 @@ rows:
         markdown:
           content: |
             ## Concepts
-            PyPI: —<br>Mentions only: semantic-layer, data-contract, lakehouse, data-mesh, medallion, reverse-etl, cdc, data-catalog, data-lineage, software-defined-asset
+            **PyPI:** — · **npm:** — · **mentions only:** semantic-layer, data-contract, lakehouse, data-mesh, medallion, reverse-etl, cdc, data-catalog, data-lineage, software-defined-asset
 
   - height: 380px
     items:

@@ -1,11 +1,11 @@
 entries:
-  - 230522ee0902
+  - f961f1aaaca8
   - b3750b00ad4e
-  - 223f1d360e3d
-  - 787b6079a42c
-  - a6ccc169dac7
+  - d0ea745e1212
+  - 19e2f41a6598
+  - 1f741eb3f5db
   - fa0bf39f4eb5
-  - 6526075c6181
+  - 25c9cb0a99df
 aliases:
   - dbt-star-velocity
   - dbt-download-trend

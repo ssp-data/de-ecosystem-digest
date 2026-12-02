@@ -20,7 +20,7 @@ rows:
         markdown:
           content: |
             ## Transformation
-            PyPI: dbt-core, sqlmesh, sqlglot, ibis-framework, xorq<br>Mentions only: —
+            **PyPI:** dbt-core, sqlmesh, sqlglot, ibis-framework, xorq · **npm:** — · **mentions only:** —
   - height: 420px
     items:
       - width: 8

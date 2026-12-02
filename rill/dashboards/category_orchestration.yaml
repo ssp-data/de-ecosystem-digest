@@ -7,6 +7,7 @@ defaults:
   time_range: P6M
   filters:
     pypi_downloads: "category = 'orchestration'"
+    npm_downloads: "category = 'orchestration'"
     tool_mentions: "category = 'orchestration'"
 
 filters:
@@ -20,7 +21,7 @@ rows:
         markdown:
           content: |
             ## Orchestration
-            PyPI: apache-airflow, dagster, prefect, mage-ai, luigi, kedro, temporalio, kestra, flytekit, orchest, rivers, python-nomad, azkaban<br>Mentions only: n8n, oozie, argo-workflows, windmill, step-functions
+            **PyPI:** apache-airflow, dagster, prefect, mage-ai, luigi, kedro, temporalio, kestra, flytekit, orchest, rivers, python-nomad, azkaban · **npm:** n8n, windmill · **mentions only:** oozie, argo-workflows, step-functions
   - height: 420px
     items:
       - width: 8
@@ -46,6 +47,36 @@ rows:
           x:
             type: nominal
             field: package
+            limit: 30
+            sort: -y
+          y:
+            type: quantitative
+            field: avg_daily_downloads
+  - height: 420px
+    items:
+      - width: 8
+        line_chart:
+          metrics_view: npm_downloads
+          title: npm downloads per package (weekly)
+          time_filters: tr=inherit&grain=week
+          color:
+            field: tool
+            type: nominal
+            limit: 30
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+      - width: 4
+        bar_chart:
+          metrics_view: npm_downloads
+          title: Avg daily npm downloads per package
+          color: primary
+          x:
+            type: nominal
+            field: tool
             limit: 30
             sort: -y
           y:

@@ -1,7 +1,7 @@
 type: canvas
-display_name: DE Ecosystem — All Years (PyPI)
+display_name: DE Ecosystem — All Years (PyPI + npm)
 
-# Only PyPI components here, so "All time" spans the PyPI history (not articles
+# Only PyPI + npm components here, so "All time" spans the PyPI history (not articles
 # back to 2009) and the lines stay visible. Weekly grain smooths the daily noise.
 time_ranges: [P6M, P12M, inf]
 defaults:
@@ -71,6 +71,43 @@ rows:
             type: nominal
             field: package
             limit: 50
+            sort: -y
+          y:
+            type: quantitative
+            field: avg_daily_downloads
+
+  - height: 60px
+    items:
+      - width: 12
+        markdown:
+          content: "### npm downloads — tools that ship on npm (BI tools, n8n, Windmill). Separate from PyPI: different registry, counts every tarball fetch incl. CI."
+
+  - height: 420px
+    items:
+      - width: 8
+        line_chart:
+          metrics_view: npm_downloads
+          title: npm downloads per tool (weekly)
+          time_filters: tr=inherit&grain=week
+          color:
+            field: tool
+            type: nominal
+            limit: 30
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+      - width: 4
+        bar_chart:
+          metrics_view: npm_downloads
+          title: Avg daily npm downloads
+          color: primary
+          x:
+            type: nominal
+            field: tool
+            limit: 30
             sort: -y
           y:
             type: quantitative

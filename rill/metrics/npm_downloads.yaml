@@ -1,0 +1,32 @@
+version: 1
+type: metrics_view
+display_name: npm Downloads
+description: >
+  Daily npm downloads (api.npmjs.org) for tools that ship on npm instead of PyPI.
+  npm counts every tarball fetch (incl. CI); not comparable 1:1 with PyPI numbers.
+
+model: npm_downloads
+timeseries: date
+smallest_time_grain: day
+
+dimensions:
+  - column: tool
+  - column: npm_package
+  - column: category
+
+measures:
+  - name: total_downloads
+    expression: SUM(downloads)
+    format_preset: humanize
+  - name: avg_daily_downloads
+    expression: SUM(downloads) / NULLIF(COUNT(DISTINCT date), 0)
+    format_preset: humanize
+    valid_percent_of_total: false
+
+explore:
+  display_name: npm Downloads
+  time_ranges: [P30D, P90D, P6M, P12M, inf]
+  defaults:
+    time_range: P12M
+    measures: [total_downloads, avg_daily_downloads]
+    dimensions: [tool, category]

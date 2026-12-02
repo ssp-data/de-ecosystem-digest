@@ -17,6 +17,10 @@ DB_PATH = ROOT / stack.db_path
 OUT = ROOT / "rill" / "data"
 DASHBOARDS = ROOT / "rill" / "dashboards"
 
+# Downloads are cut at the last COMPLETE week (Mon-Sun, same as Rill's weekly grain):
+# a trailing 2-3 day week otherwise plots as a fake drop at the end of every line.
+COMPLETE_WEEKS = "d.date < date_trunc('week', (SELECT max(date) FROM {src}) + INTERVAL 1 DAY)"
+
 QUERIES = {
     # Daily PyPI downloads per package (mirrors excluded, same as the digest).
     # Inner join on `tools`: packages removed from stack.yaml stay in the DB
@@ -26,6 +30,15 @@ QUERIES = {
         FROM main.raw_pypi_downloads d
         JOIN tools k ON k.tool = d.package AND k.tracked = 'pypi'
         WHERE d.category = 'without_mirrors'
+          AND """ + COMPLETE_WEEKS.format(src="main.raw_pypi_downloads") + """
+    """,
+    # Daily npm downloads (api.npmjs.org) for tools configured with `npm:`.
+    # Kept separate from PyPI: different registry, different counting rules.
+    "npm_downloads": """
+        SELECT d.date::TIMESTAMP AS date, d.tool, d.npm_package, k.category, d.downloads
+        FROM npm_src d
+        JOIN tools k ON k.tool = d.tool AND k.npm_package = d.npm_package
+        WHERE """ + COMPLETE_WEEKS.format(src="npm_src") + """
     """,
     "articles": """
         SELECT published_date::TIMESTAMP AS published_at, source_name, author,
@@ -69,7 +82,7 @@ time_ranges: [P30D, P90D, P6M, P12M]
 defaults:
   time_range: P6M
   filters:
-{pypi_filter}    tool_mentions: "category = '{category}'"
+{pypi_filter}{npm_filter}    tool_mentions: "category = '{category}'"
 
 filters:
   enable: true
@@ -82,8 +95,8 @@ rows:
         markdown:
           content: |
             ## {title}
-            PyPI: {pypi_list}<br>Mentions only: {buzz_list}
-{pypi_rows}
+            **PyPI:** {pypi_list} · **npm:** {npm_list} · **mentions only:** {buzz_list}
+{pypi_rows}{npm_rows}
   - height: 380px
     items:
       - width: 8
@@ -149,33 +162,73 @@ PYPI_ROWS = """\
             field: avg_daily_downloads
 """
 
+NPM_ROWS = """\
+  - height: 420px
+    items:
+      - width: 8
+        line_chart:
+          metrics_view: npm_downloads
+          title: npm downloads per package (weekly)
+          time_filters: tr=inherit&grain=week
+          color:
+            field: tool
+            type: nominal
+            limit: 30
+          x:
+            type: temporal
+            field: date
+          y:
+            type: quantitative
+            field: total_downloads
+      - width: 4
+        bar_chart:
+          metrics_view: npm_downloads
+          title: Avg daily npm downloads per package
+          color: primary
+          x:
+            type: nominal
+            field: tool
+            limit: 30
+            sort: -y
+          y:
+            type: quantitative
+            field: avg_daily_downloads
+"""
 
-def _tool_rows() -> list[tuple[str, str, str, str]]:
-    """(tool, keyword, category, tracked) for every PyPI tool + buzz-only entry."""
-    rows = [
-        (t, stack.keyword_pattern(t), stack.category(t), "pypi")
-        for t in stack.tools
+Row = tuple[str, str, str, str, str | None]  # tool, pattern, category, tracked, npm_package
+
+
+def _tool_rows() -> list[Row]:
+    """Every tool in stack.yaml. tracked = pypi | npm (npm-only) | mentions_only."""
+    rows: list[Row] = [
+        (t, stack.keyword_pattern(t), stack.category(t),
+         "pypi" if t in stack.tools else "npm", stack.npm_packages.get(t))
+        for t in stack.all_tools
     ]
     rows += [
-        (name, keyword_pattern(keyword), cat, "mentions_only")
+        (name, keyword_pattern(keyword), cat, "mentions_only", None)
         for name, (cat, keyword) in stack.buzz_only.items()
     ]
     return rows
 
 
-def write_category_dashboards(rows: list[tuple[str, str, str, str]]) -> None:
+def write_category_dashboards(rows: list[Row]) -> None:
     for old in DASHBOARDS.glob("category_*.yaml"):
         old.unlink()
-    categories = dict.fromkeys(cat for _, _, cat, _ in rows)  # keeps stack.yaml order
+    categories = dict.fromkeys(r[2] for r in rows)  # keeps stack.yaml order
     for category in categories:
-        pypi = [t for t, _, c, tr in rows if c == category and tr == "pypi"]
-        buzz = [t for t, _, c, tr in rows if c == category and tr == "mentions_only"]
+        pypi = [t for t, _, c, tr, _ in rows if c == category and tr == "pypi"]
+        npm = [t for t, _, c, _, pkg in rows if c == category and pkg]
+        buzz = [t for t, _, c, tr, _ in rows if c == category and tr == "mentions_only"]
         path = DASHBOARDS / f"category_{category}.yaml"
         path.write_text(CANVAS_TEMPLATE.format(
             category=category,
             title=TITLES.get(category, category.replace("_", " ").title()),
             pypi_list=", ".join(pypi) or "—",
+            npm_list=", ".join(npm) or "—",
             buzz_list=", ".join(buzz) or "—",
+            npm_rows=NPM_ROWS if npm else "",
+            npm_filter=f"    npm_downloads: \"category = '{category}'\"\n" if npm else "",
             pypi_rows=PYPI_ROWS if pypi else "",
             # a default filter may only name metrics views used on the canvas
             pypi_filter=f"    pypi_downloads: \"category = '{category}'\"\n" if pypi else "",
@@ -188,9 +241,17 @@ def main() -> None:
     rows = _tool_rows()
     con = duckdb.connect(str(DB_PATH), read_only=True)
     con.execute(
-        "CREATE TEMP TABLE tools (tool VARCHAR, pattern VARCHAR, category VARCHAR, tracked VARCHAR)"
+        "CREATE TEMP TABLE tools (tool VARCHAR, pattern VARCHAR, category VARCHAR, "
+        "tracked VARCHAR, npm_package VARCHAR)"
     )
-    con.executemany("INSERT INTO tools VALUES (?, ?, ?, ?)", rows)
+    con.executemany("INSERT INTO tools VALUES (?, ?, ?, ?, ?)", rows)
+    has_npm = con.execute(
+        "SELECT count(*) FROM duckdb_tables() WHERE schema_name = 'main' AND table_name = 'raw_npm_downloads'"
+    ).fetchone()[0]
+    con.execute(  # npm ingest may not have run yet → export an empty table
+        "CREATE TEMP VIEW npm_src AS SELECT * FROM main.raw_npm_downloads" if has_npm else
+        "CREATE TEMP TABLE npm_src (date DATE, tool VARCHAR, npm_package VARCHAR, downloads BIGINT)"
+    )
     for name, sql in QUERIES.items():
         path = OUT / f"{name}.parquet"
         con.execute(f"COPY ({sql}) TO '{path}' (FORMAT parquet)")

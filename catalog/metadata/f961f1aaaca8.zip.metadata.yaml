@@ -1,4 +1,4 @@
-md5sum: 84cf7b553e1b6a77c370e82c95eb0a5f
+md5sum: 8441d8b9e75703714f27d48d415ee581
 backends:
   - xorq_datafusion
 expr_metadata:
@@ -7,7 +7,7 @@ expr_metadata:
     week: timestamp
     stars: int64
   cache_keys:
-    key: xorq_cache-snapshot-f50a72b194181f7d519f836681f5341a
+    key: xorq_cache-snapshot-21f3341d6767c6428736c670b9e9d0a0
     relative_path: parquet
   sql_queries:
     - - main
@@ -39,7 +39,7 @@ expr_metadata:
               WHERE
                 "t0"."repo_name" = 'dbt-labs/dbt-core'
                 AND "t0"."type" = 'WatchEvent'
-                AND "t0"."created_at" > ARROW_CAST('2026-11-02 13:06:02.841816', 'Timestamp(Microsecond, None)')
+                AND "t0"."created_at" > ARROW_CAST('2026-11-02 13:39:34.109560', 'Timestamp(Microsecond, None)')
             ) AS "t1"
           ) AS t1
           GROUP BY
@@ -52,7 +52,7 @@ expr_metadata:
     root: "@sort_1"
     nodes:
       - id: "@sort_1"
-        snapshot_hash: 230522ee0902476557d78a76cc4c170e
+        snapshot_hash: f961f1aaaca8c0f8a0f1a97c92d8cb7e
         type: Sort
         label: Sort
         is_boundary: false
@@ -60,7 +60,7 @@ expr_metadata:
           week: timestamp
           stars: int64
       - id: "@aggregate_2"
-        snapshot_hash: 8f0cd6e24d1d55a35dab32e62c78837d
+        snapshot_hash: 6785bafe13f0d189d3208c990f067a95
         type: Aggregate
         label: Aggregate
         is_boundary: false
@@ -68,12 +68,12 @@ expr_metadata:
           week: timestamp
           stars: int64
       - id: "@sort_key_3"
-        snapshot_hash: 0ee613d8165091e11e3a61a646e740a8
+        snapshot_hash: 64e9ce1ea56d837526f0a6a7c13485d0
         type: SortKey
         label: SortKey
         is_boundary: false
       - id: "@project_4"
-        snapshot_hash: 4f8f0d07755b6614243b6d26a8e91a36
+        snapshot_hash: 3ce7931e991312b7f2a1082a6c62fff0
         type: Project
         label: Project
         is_boundary: false
@@ -85,22 +85,22 @@ expr_metadata:
           actor_login: string
           week: timestamp
       - id: "@field_5"
-        snapshot_hash: 928a0a77db18b038048a4277381e75bd
+        snapshot_hash: e0a19dd223fc7cb302a4f481d15ab25c
         type: Field
         label: "Field:week"
         is_boundary: false
       - id: "@count_6"
-        snapshot_hash: f07c445880d9d7a9639a37c243b60030
+        snapshot_hash: b192cdb43a2c916cbe0f4f926d2849f8
         type: Count
         label: Count
         is_boundary: false
       - id: "@field_7"
-        snapshot_hash: 58dbd866999a373386543a3023d926c8
+        snapshot_hash: 380bcc3c9c98df38cda3c60ddd8283b7
         type: Field
         label: "Field:week"
         is_boundary: false
       - id: "@filter_8"
-        snapshot_hash: 3181ce30ad1fb012b146be3bf2f6c412
+        snapshot_hash: 7fdbc0d5ad4cf4e3a926a82e45e71039
         type: Filter
         label: Filter
         is_boundary: false
@@ -111,37 +111,37 @@ expr_metadata:
           repo_name: string
           actor_login: string
       - id: "@field_9"
-        snapshot_hash: d48ede688ab881e549c8411dd703ffdc
+        snapshot_hash: dfc6d3c50c794c4bf0477e1e43dea8d4
         type: Field
         label: "Field:id"
         is_boundary: false
       - id: "@field_10"
-        snapshot_hash: 7451e32b8be184da5252063a35a0b6a5
+        snapshot_hash: c3edc3e5af462a8da9bec2d764d13365
         type: Field
         label: "Field:created_at"
         is_boundary: false
       - id: "@field_11"
-        snapshot_hash: e1186a452923e4f57bc3ea09a4bc1298
+        snapshot_hash: 96c33c3dbe0503670fb658bf77e4de48
         type: Field
         label: "Field:type"
         is_boundary: false
       - id: "@field_12"
-        snapshot_hash: 061bdba936728e504f601b513abccc07
+        snapshot_hash: ff2e4cb3e419a8a4e5dc9d86b761e838
         type: Field
         label: "Field:repo_name"
         is_boundary: false
       - id: "@field_13"
-        snapshot_hash: 65be4473bacf3e674aed30edce79b50e
+        snapshot_hash: f1b39645f3e95d66739bbef604acfb89
         type: Field
         label: "Field:actor_login"
         is_boundary: false
       - id: "@timestamp_truncate_14"
-        snapshot_hash: f0ca33492957c265348e4992420794c1
+        snapshot_hash: e9e15b4708842e299cd3093f834ad059
         type: TimestampTruncate
         label: TimestampTruncate
         is_boundary: false
       - id: "@field_15"
-        snapshot_hash: 6bb45300ddc00dc90e389b045cf0dc19
+        snapshot_hash: 0feb368dc91fee3dd68a3dab9bf405b2
         type: Field
         label: "Field:id"
         is_boundary: false
@@ -170,7 +170,7 @@ expr_metadata:
         label: Equals
         is_boundary: false
       - id: "@greater_19"
-        snapshot_hash: f18ad0b311967ebfa719f89e526760a0
+        snapshot_hash: 5eff5284bcbd27af6452feb1b70f6dd0
         type: Greater
         label: Greater
         is_boundary: false
@@ -200,9 +200,9 @@ expr_metadata:
         label: "Field:created_at"
         is_boundary: false
       - id: "@literal_25"
-        snapshot_hash: fc2ee436f4ffb06d17f3afc52e2f75ca
+        snapshot_hash: 19a5f8d825eaa69910009f1b99ad6245
         type: Literal
-        label: "Literal: 2026-11-02 13:06:02.841816"
+        label: "Literal: 2026-11-02 13:39:34.109560"
         is_boundary: false
     edges:
       - from: "@sort_1"

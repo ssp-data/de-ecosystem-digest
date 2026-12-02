@@ -1,4 +1,4 @@
-md5sum: 4bf2a61b5067c06004b20f39f5889de9
+md5sum: bf43e53aacec08b2157ea43b4889b35b
 backends:
   - xorq_datafusion
 expr_metadata:
